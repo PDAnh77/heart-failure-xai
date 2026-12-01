@@ -149,6 +149,7 @@
   "predictIndividual": {
     "title": "Patient Information",
     "description": "Please provide accurate patient information for better prediction results",
+    "requiredNote": "All fields marked with * are required",
     "buttons": {
       "autoFillSample": "Sample",
       "loading": "Loading...",

@@ -26,6 +26,7 @@ export default function Sidebar() {
     const dropdownRef = useRef<HTMLDivElement>(null);
 
     const pathname = usePathname();
+    const [pendingPath, setPendingPath] = useState<string | null>(null);
     const [showPredictions, setShowPredictions] = useState(true);
     const [showLogoutModal, setShowLogoutModal] = useState(false);
     const [showSettingModal, setShowSettingModal] = useState(false);
@@ -47,6 +48,10 @@ export default function Sidebar() {
     const handleLogoutClick = () => {
         setShowLogoutModal(true);
     };
+
+    useEffect(() => {
+        setPendingPath(null);
+    }, [pathname]);
 
     useEffect(() => {
         if (!user) {
@@ -139,11 +144,13 @@ export default function Sidebar() {
         return `${hour}:${minute} - ${day}/${month}/${year}`;
     };
 
+    const activePath = pendingPath ?? pathname;
+
     const itemClass = (active: boolean) =>
         `rounded-xl select-none transition-colors duration-75 transform-gpu [backface-visibility:hidden] ${
             active 
-                ? "bg-gray-100 font-semibold text-sm text-gray-900 dark:text-white dark:bg-white/10" 
-                : "bg-transparent text-gray-700 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white hover:bg-gray-100 text-sm dark:hover:bg-white/10"
+                ? "bg-[#4361EE]/10 font-semibold text-sm text-[#4361EE] dark:text-indigo-400 dark:bg-indigo-500/15" 
+                : "bg-transparent text-slate-600 hover:text-slate-900 dark:text-gray-300 dark:hover:text-white hover:bg-slate-100 text-sm dark:hover:bg-white/10"
         }`;
 
     const loadMoreItems = async () => {
@@ -227,26 +234,26 @@ export default function Sidebar() {
                             <p className="font-bold text-sm">{tCommon("appName")}</p>
                         </div>
                         <ul className="space-y-1">
-                            <li className={itemClass(pathname === "/")} onClick={() => setOpen(false)}>
-                                <Link href="/" className="flex items-center gap-2.5 px-3 py-2 leading-5 min-h-10 w-full">
+                            <li className={itemClass(activePath === "/")} onClick={() => { setPendingPath("/"); setOpen(false); }}>
+                                <Link href="/" prefetch={true} className="flex items-center gap-2.5 px-3 py-2 leading-5 min-h-10 w-full">
                                     <FiHome className="text-lg shrink-0" />
                                     <span>{t("home")}</span>
                                 </Link>
                             </li>
-                            <li className={itemClass(pathname === "/predict" || pathname.startsWith("/predict/"))} onClick={() => setOpen(false)}>
-                                <Link href="/predict?type=individual" className="flex items-center gap-2.5 px-3 py-2 leading-5 min-h-10 w-full">
+                            <li className={itemClass(activePath === "/predict" || activePath.startsWith("/predict/"))} onClick={() => { setPendingPath("/predict"); setOpen(false); }}>
+                                <Link href="/predict?type=individual" prefetch={true} className="flex items-center gap-2.5 px-3 py-2 leading-5 min-h-10 w-full">
                                     <LuUserSearch className="text-lg shrink-0" />
                                     <span>{t("predict")}</span>
                                 </Link>
                             </li>
-                            <li className={itemClass(pathname === "/analyze" || pathname.startsWith("/analyze/"))} onClick={() => setOpen(false)}>
-                                <Link href="/analyze/upload" className="flex items-center gap-2.5 px-3 py-2 leading-5 min-h-10 w-full">
+                            <li className={itemClass(activePath === "/analyze" || activePath.startsWith("/analyze/"))} onClick={() => { setPendingPath("/analyze"); setOpen(false); }}>
+                                <Link href="/analyze/upload" prefetch={true} className="flex items-center gap-2.5 px-3 py-2 leading-5 min-h-10 w-full">
                                     <MdInsertChartOutlined className="text-lg shrink-0" />
                                     <span>{t("analyze")}</span>
                                 </Link>
                             </li>
-                            <li className={itemClass(pathname === "/train" || pathname.startsWith("/train/"))} onClick={() => setOpen(false)}>
-                                <Link href="/train" className="flex items-center gap-2.5 px-3 py-2 leading-5 min-h-10 w-full">
+                            <li className={itemClass(activePath === "/train" || activePath.startsWith("/train/"))} onClick={() => { setPendingPath("/train"); setOpen(false); }}>
+                                <Link href="/train" prefetch={true} className="flex items-center gap-2.5 px-3 py-2 leading-5 min-h-10 w-full">
                                     <LuBrainCircuit className="text-lg shrink-0" />
                                     <span>{t("train")}</span>
                                 </Link>
@@ -273,13 +280,13 @@ export default function Sidebar() {
                                             ? `/prediction-history/batch/${item.id}`
                                             : `/prediction-history/${item.id}`;
 
-                                        const isActive = pathname === itemUrl;
+                                        const isActive = activePath === itemUrl;
 
                                         return (
                                             <li
                                                 key={item.id}
                                                 className={`${itemClass(isActive)} group relative flex items-center justify-between min-h-10 w-full`}
-                                                onClick={() => setOpen(false)}
+                                                onClick={() => { setPendingPath(itemUrl); setOpen(false); }}
                                             >
                                                 <Link
                                                     href={itemUrl}

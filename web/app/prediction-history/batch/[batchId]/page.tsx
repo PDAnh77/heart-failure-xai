@@ -38,16 +38,19 @@ export default function BatchHistoryDetailPage() {
     const loadedPagesRef = useRef<Set<number>>(new Set());
     const observer = useRef<IntersectionObserver | null>(null);
 
-    const lastElementRef = useCallback((node: HTMLDivElement) => {
-        if (loadingMore) return;
-        if (observer.current) observer.current.disconnect();
-        observer.current = new IntersectionObserver(entries => {
-            if (entries[0].isIntersecting && hasMore) {
-                setPage(prev => prev + 1);
-            }
-        });
-        if (node) observer.current.observe(node);
-    }, [loadingMore, hasMore]);
+    const lastElementRef = useCallback(
+        (node: HTMLDivElement) => {
+            if (loadingMore) return;
+            if (observer.current) observer.current.disconnect();
+            observer.current = new IntersectionObserver((entries) => {
+                if (entries[0].isIntersecting && hasMore) {
+                    setPage((prev) => prev + 1);
+                }
+            });
+            if (node) observer.current.observe(node);
+        },
+        [loadingMore, hasMore]
+    );
 
     // Fetch Batch History
     useEffect(() => {
@@ -63,7 +66,6 @@ export default function BatchHistoryDetailPage() {
                     setCreatedAt(data.created_at);
                 }
 
-
                 const formattedData: BatchResult = {
                     file_id: data.result_dataset_id,
                     summary: data.summary,
@@ -72,17 +74,13 @@ export default function BatchHistoryDetailPage() {
                 };
 
                 setResultData(formattedData);
-
-                // Nếu backend có trả về file type gốc, bạn set ở đây, nếu không mặc định csv
                 setOriginalFileType("csv");
 
-                // Reset states danh sách
                 setPatients([]);
                 loadedPagesRef.current = new Set();
 
-                // Bắt đầu fetch trang dữ liệu đầu tiên
                 fetchPatients(data.result_dataset_id, 0);
-            } catch (error) {
+            } catch {
                 toast.error(t("toast.notFound"));
             } finally {
                 setIsLoadingInitial(false);
@@ -106,18 +104,17 @@ export default function BatchHistoryDetailPage() {
             setLoadingMore(true);
             const offset = currentPage * limit;
             const res = await api.get(`/datasets/${fileId}/rows`, {
-                params: { limit, offset }
+                params: { limit, offset },
             });
 
             const newData: PatientRow[] = res.data.data;
 
-            setPatients(prev => {
-                const prevStrings = new Set(prev.map(item => JSON.stringify(item)));
+            setPatients((prev) => {
+                const prevStrings = new Set(prev.map((item) => JSON.stringify(item)));
                 const uniqueNewData = newData.filter(
-                    item => !prevStrings.has(JSON.stringify(item))
+                    (item) => !prevStrings.has(JSON.stringify(item))
                 );
 
-                // Chỉ merge những data mới
                 const merged = [...prev, ...uniqueNewData];
 
                 if (newData.length < limit || merged.length >= res.data.total_rows) {
@@ -125,7 +122,7 @@ export default function BatchHistoryDetailPage() {
                 }
                 return merged;
             });
-        } catch (error) {
+        } catch {
             loadedPagesRef.current.delete(currentPage);
             toast.error(t("toast.loadPatientsFailed"));
         } finally {
@@ -140,20 +137,20 @@ export default function BatchHistoryDetailPage() {
         try {
             setIsDownloading(true);
             const response = await api.get(`/datasets/${processedId}/download`, {
-                responseType: 'blob',
-                params: { file_type: originalFileType }
+                responseType: "blob",
+                params: { file_type: originalFileType },
             });
 
-            const fileExtension = originalFileType.includes('xls') ? 'xlsx' : 'csv';
+            const fileExtension = originalFileType.includes("xls") ? "xlsx" : "csv";
             const url = window.URL.createObjectURL(new Blob([response.data]));
-            const link = document.createElement('a');
+            const link = document.createElement("a");
             link.href = url;
             link.download = `result.${fileExtension}`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
             window.URL.revokeObjectURL(url);
-        } catch (error) {
+        } catch {
             toast.error(t("toast.downloadFailed"));
         } finally {
             setIsDownloading(false);
@@ -168,7 +165,7 @@ export default function BatchHistoryDetailPage() {
             setLoadingXAI(true);
             const res = await api.post(`/predictions/xai/on-demand`, patient);
             setPatientXAI(res.data);
-        } catch (error) {
+        } catch {
             toast.error(t("toast.generateXAIFailed"));
         } finally {
             setLoadingXAI(false);
@@ -177,12 +174,10 @@ export default function BatchHistoryDetailPage() {
 
     if (isLoadingInitial) {
         return (
-            <div className="relative min-h-full">
-                <div className="absolute inset-0 flex items-center justify-center bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm z-10">
-                    <div className="py-3 flex justify-center gap-2 items-center">
-                        <div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-                        <p className="text-gray-500">{t("state.loading")}</p>
-                    </div>
+            <div className="relative min-h-[60vh] flex items-center justify-center">
+                <div className="py-3 flex justify-center gap-2.5 items-center">
+                    <div className="w-6 h-6 border-2 border-[#4361EE] border-t-transparent rounded-full animate-spin"></div>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("state.loading")}</p>
                 </div>
             </div>
         );
@@ -190,10 +185,8 @@ export default function BatchHistoryDetailPage() {
 
     if (!resultData) {
         return (
-            <div className="relative min-h-full">
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-500 bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm z-10">
-                    <p>{t("state.notFound")}</p>
-                </div>
+            <div className="relative min-h-[60vh] flex flex-col items-center justify-center text-slate-500 dark:text-slate-400">
+                <p className="text-sm">{t("state.notFound")}</p>
             </div>
         );
     }
@@ -207,113 +200,171 @@ export default function BatchHistoryDetailPage() {
     const formatDateTime = (dateString: string | null) => {
         if (!dateString) return "";
         const date = new Date(dateString);
-        const hours = date.getHours().toString().padStart(2, '0');
-        const minutes = date.getMinutes().toString().padStart(2, '0');
-        const day = date.getDate().toString().padStart(2, '0');
-        const month = (date.getMonth() + 1).toString().padStart(2, '0');
+        const hours = date.getHours().toString().padStart(2, "0");
+        const minutes = date.getMinutes().toString().padStart(2, "0");
+        const day = date.getDate().toString().padStart(2, "0");
+        const month = (date.getMonth() + 1).toString().padStart(2, "0");
         const year = date.getFullYear();
-        return `(${hours}:${minutes} - ${day}/${month}/${year})`;
+        return `${hours}:${minutes} - ${day}/${month}/${year}`;
     };
 
     return (
-        <div className="p-4 min-h-screen flex flex-col">
+        <div className="w-full max-w-6xl mx-auto px-2 sm:px-4 py-2 pb-10 flex flex-col">
             {/* Header & Controls */}
-            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-4 pb-4 gap-4">
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-                    {t("header.title")} {formatDateTime(createdAt)}
-                </h1>
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-5 gap-4">
+                <div className="flex flex-wrap items-center gap-3">
+                    <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                        {t("header.title")}
+                    </h1>
+                    {createdAt && (
+                        <span className="inline-flex items-center px-3.5 py-1 rounded-full text-sm font-semibold bg-white dark:bg-[#1C1D22] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 shadow-2xs">
+                            {formatDateTime(createdAt)}
+                        </span>
+                    )}
+                </div>
                 <button
                     onClick={handleDownloadProcessed}
                     disabled={isDownloading || !file_id}
-                    className="flex items-center hover:cursor-pointer justify-center shrink-0 min-w-[200px] gap-2 px-5 py-2.5 bg-indigo-600 text-white font-semibold rounded-xl shadow-md hover:bg-indigo-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="inline-flex items-center justify-center shrink-0 gap-2 px-5 py-2.5 bg-[#4361EE] hover:bg-[#3651D4] text-white text-sm font-semibold rounded-xl shadow-sm shadow-[#4361EE]/25 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                    <FiDownload className="text-lg" />
-                    {isDownloading ? t("header.downloading") : t("header.downloadData")}
+                    <FiDownload className="text-base" />
+                    <span>{isDownloading ? t("header.downloading") : t("header.downloadData")}</span>
                 </button>
             </div>
 
-            {/* Summary Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+            {/* Summary KPI Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                 {/* Total Patients */}
-                <div className="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm flex flex-col justify-between relative overflow-hidden">
-                    <div className="flex justify-between items-center text-[#8B7E74] dark:text-gray-400">
-                        <p className="text-xs font-bold tracking-wider uppercase">{t("summary.totalPatients")}</p>
-                        <FiUsers className="w-5 h-5 text-[#8B7E74]/70 dark:text-gray-500" />
+                <div className="bg-white dark:bg-[#141518] p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs flex flex-col justify-between">
+                    <div className="flex justify-between items-center">
+                        <p className="text-xs font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400">
+                            {t("summary.totalPatients")}
+                        </p>
+                        <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 flex items-center justify-center text-[#4361EE] dark:text-indigo-400">
+                            <FiUsers className="w-4 h-4" />
+                        </div>
                     </div>
-                    <p className="text-4xl font-bold text-[#111827] dark:text-white mt-2">{summary.total}</p>
+                    <p className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mt-3">
+                        {summary.total}
+                    </p>
                 </div>
 
                 {/* High Risk */}
-                <div className="bg-white dark:bg-gray-800 p-5 rounded-xl border border-red-200 dark:border-red-900/50 shadow-sm flex flex-col justify-between relative overflow-hidden">
-                    <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#B91C1C] dark:text-red-500"></div>
-                    <div className="flex justify-between items-center text-[#8B7E74] dark:text-gray-400 pl-2">
-                        <p className="text-xs font-bold tracking-wider uppercase">{t("summary.highRisk")}</p>
-                        <FiAlertTriangle className="w-5 h-5 text-[#B91C1C] dark:text-red-500" />
+                <div className="bg-white dark:bg-[#141518] p-5 rounded-2xl border border-rose-200/80 dark:border-rose-500/25 shadow-xs flex flex-col justify-between">
+                    <div className="flex justify-between items-center">
+                        <p className="text-xs font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400">
+                            {t("summary.highRisk")}
+                        </p>
+                        <div className="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-500/15 flex items-center justify-center text-rose-600 dark:text-rose-400">
+                            <FiAlertTriangle className="w-4 h-4" />
+                        </div>
                     </div>
-                    <p className="text-4xl font-bold text-[#B91C1C] dark:text-red-500 mt-2 pl-2 flex items-baseline gap-2">
-                        {summary.disease}
-                        <span className="text-2xl font-bold">({(summary.disease_ratio * 100).toFixed(1)}%)</span>
-                    </p>
+                    <div className="mt-3 flex items-baseline gap-2.5">
+                        <p className="text-3xl sm:text-4xl font-extrabold text-rose-600 dark:text-rose-400">
+                            {summary.disease}
+                        </p>
+                        <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
+                            {(summary.disease_ratio * 100).toFixed(1)}%
+                        </span>
+                    </div>
                 </div>
 
                 {/* Low Risk */}
-                <div className="bg-white dark:bg-gray-800 p-5 rounded-xl border border-green-200 dark:border-green-900/50 shadow-sm flex flex-col justify-between relative overflow-hidden">
-                    <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#047857] dark:text-green-500"></div>
-                    <div className="flex justify-between items-center text-[#8B7E74] dark:text-gray-400 pl-2">
-                        <p className="text-xs font-bold tracking-wider uppercase">{t("summary.lowRisk")}</p>
-                        <FiCheckCircle className="w-5 h-5 text-[#047857] dark:text-green-500" />
+                <div className="bg-white dark:bg-[#141518] p-5 rounded-2xl border border-emerald-200/80 dark:border-emerald-500/25 shadow-xs flex flex-col justify-between">
+                    <div className="flex justify-between items-center">
+                        <p className="text-xs font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400">
+                            {t("summary.lowRisk")}
+                        </p>
+                        <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                            <FiCheckCircle className="w-4 h-4" />
+                        </div>
                     </div>
-                    <p className="text-4xl font-bold text-[#047857] dark:text-green-500 mt-2 pl-2 flex items-baseline gap-2">
-                        {summary.normal}
-                        <span className="text-2xl font-bold">({(summary.normal_ratio * 100).toFixed(1)}%)</span>
-                    </p>
+                    <div className="mt-3 flex items-baseline gap-2.5">
+                        <p className="text-3xl sm:text-4xl font-extrabold text-emerald-600 dark:text-emerald-400">
+                            {summary.normal}
+                        </p>
+                        <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                            {(summary.normal_ratio * 100).toFixed(1)}%
+                        </span>
+                    </div>
                 </div>
             </div>
 
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4 mt-4">{t("xai.title")}</h2>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
-
+            {/* Global XAI Charts */}
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-3.5">
+                {t("xai.title")}
+            </h2>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-8">
                 {/* SHAP Bar Chart */}
-                <div className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm flex flex-col">
-                    <h3 className="font-semibold text-gray-800 dark:text-gray-200 mb-4">{t("xai.shapBarTitle")}</h3>
+                <div className="bg-white dark:bg-[#141518] p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs flex flex-col">
+                    <h3 className="font-bold text-sm sm:text-base text-slate-900 dark:text-white mb-3.5">
+                        {t("xai.shapBarTitle")}
+                    </h3>
                     <div
-                        className="relative w-full aspect-video bg-gray-50 dark:bg-gray-900 rounded-lg overflow-hidden cursor-pointer hover:opacity-90 transition-opacity"
+                        className="relative w-full aspect-video bg-slate-50 dark:bg-[#1C1D22] border border-slate-100 dark:border-white/5 rounded-xl overflow-hidden cursor-pointer group"
                         onClick={() => setModalImageUrl(batch_shap_bar)}
                     >
-                        <Image src={batch_shap_bar} alt="SHAP Bar Chart" priority fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-contain p-2" />
-                        <div className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 bg-black/10 transition-opacity">
-                            <span className="bg-black/50 text-white text-xs px-2 py-1 rounded-md">{t("xai.clickToExpand")}</span>
+                        <Image
+                            src={batch_shap_bar}
+                            alt="SHAP Bar Chart"
+                            priority
+                            fill
+                            sizes="(max-width: 1024px) 100vw, 50vw"
+                            className="object-contain p-2 transition-transform duration-200 group-hover:scale-[1.01]"
+                        />
+                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-slate-900/10 transition-opacity">
+                            <span className="bg-slate-900/75 text-white text-xs font-medium px-3 py-1.5 rounded-lg shadow-sm">
+                                {t("xai.clickToExpand")}
+                            </span>
                         </div>
                     </div>
-                    <p className="text-sm text-gray-500 mt-4 text-center dark:text-gray-400">
+                    <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-3.5 leading-relaxed">
                         {t("xai.shapBarDesc")}
                     </p>
                 </div>
 
                 {/* SHAP Beeswarm Chart */}
-                <div className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm flex flex-col">
-                    <h3 className="font-semibold text-gray-800 dark:text-gray-200 mb-4">{t("xai.shapBeeswarmTitle")}</h3>
+                <div className="bg-white dark:bg-[#141518] p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs flex flex-col">
+                    <h3 className="font-bold text-sm sm:text-base text-slate-900 dark:text-white mb-3.5">
+                        {t("xai.shapBeeswarmTitle")}
+                    </h3>
                     <div
-                        className="relative w-full aspect-video bg-gray-50 dark:bg-gray-900 rounded-lg overflow-hidden cursor-pointer hover:opacity-90 transition-opacity"
+                        className="relative w-full aspect-video bg-slate-50 dark:bg-[#1C1D22] border border-slate-100 dark:border-white/5 rounded-xl overflow-hidden cursor-pointer group"
                         onClick={() => setModalImageUrl(batch_shap_beeswarm)}
                     >
-                        <Image src={batch_shap_beeswarm} alt="SHAP Beeswarm Chart" priority fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-contain p-2" />
-                        <div className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 bg-black/10 transition-opacity">
-                            <span className="bg-black/50 text-white text-xs px-2 py-1 rounded-md">{t("xai.clickToExpand")}</span>
+                        <Image
+                            src={batch_shap_beeswarm}
+                            alt="SHAP Beeswarm Chart"
+                            priority
+                            fill
+                            sizes="(max-width: 1024px) 100vw, 50vw"
+                            className="object-contain p-2 transition-transform duration-200 group-hover:scale-[1.01]"
+                        />
+                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-slate-900/10 transition-opacity">
+                            <span className="bg-slate-900/75 text-white text-xs font-medium px-3 py-1.5 rounded-lg shadow-sm">
+                                {t("xai.clickToExpand")}
+                            </span>
                         </div>
                     </div>
-                    <p className="text-sm text-gray-500 mt-4 text-center dark:text-gray-400">
+                    <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-3.5 leading-relaxed">
                         {t("xai.shapBeeswarmDesc1")}
-                        <span className="font-bold text-red-500">{t("xai.shapBeeswarmRed")}</span>
+                        <span className="font-semibold text-rose-600 dark:text-rose-400">
+                            {t("xai.shapBeeswarmRed")}
+                        </span>
                         {t("xai.shapBeeswarmMiddle")}
-                        <span className="font-bold text-blue-500">{t("xai.shapBeeswarmBlue")}</span>
+                        <span className="font-semibold text-[#4361EE] dark:text-indigo-400">
+                            {t("xai.shapBeeswarmBlue")}
+                        </span>
                         {t("xai.shapBeeswarmEnd")}
                     </p>
                 </div>
             </div>
 
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">{t("patientList.title")}</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2 gap-4">
+            {/* Patient List */}
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-3.5">
+                {t("patientList.title")}
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {patients.map((patient, index) => {
                     const resultValue = patient[resultKey] ?? patient.prediction_result;
                     const isHighRisk = Number(resultValue) === 1;
@@ -326,25 +377,40 @@ export default function BatchHistoryDetailPage() {
                             key={index}
                             ref={index === patients.length - 1 ? lastElementRef : null}
                             onClick={() => handleViewPatientDetail(patient)}
-                            className={`p-4 rounded-xl border cursor-pointer transition-all duration-300 hover:shadow-md dark:hover:shadow-lg ${isHighRisk
-                                ? "border-red-200 dark:border-red-800 dark:hover:bg-red-950/20"
-                                : "border-green-200 dark:border-green-800 dark:hover:bg-green-950/20"
-                                }`}
+                            className="bg-white dark:bg-[#141518] p-4 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs cursor-pointer transition-all duration-150 hover:border-[#4361EE]/40 hover:shadow-sm"
                         >
-                            <div className="flex justify-between items-start mb-3">
-                                <span className="font-semibold text-gray-700 dark:text-gray-200">
+                            <div className="flex justify-between items-center mb-3">
+                                <span className="font-bold text-sm text-slate-900 dark:text-white">
                                     {t("patientList.patientNum")} #{index + 1}
                                 </span>
-                                <span className={`px-2.5 py-1 text-[10px] font-bold rounded-full uppercase tracking-wider ${isHighRisk ? "bg-red-200 text-red-800" : "bg-green-200 text-green-800"}`}>
+                                <span
+                                    className={`px-2.5 py-0.5 text-[11px] font-bold rounded-full uppercase tracking-wider ${
+                                        isHighRisk
+                                            ? "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300"
+                                            : "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+                                    }`}
+                                >
                                     {isHighRisk ? t("patientList.highRisk") : t("patientList.normal")}
                                 </span>
                             </div>
-                            <div className="text-sm text-gray-600 dark:text-gray-400 space-y-1.5">
-                                <p className="flex justify-between"><span>{t("patientList.age")}</span> <span className="font-medium text-gray-800 dark:text-gray-300">{displayAge}</span></p>
-                                <p className="flex justify-between"><span>{t("patientList.sex")}</span> <span className="font-medium text-gray-800 dark:text-gray-300">{displaySex}</span></p>
-                                <div className="mt-2 pt-2 border-t border-gray-200 dark:border-gray-700/50 flex justify-between">
+                            <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 space-y-1.5">
+                                <p className="flex justify-between">
+                                    <span>{t("patientList.age")}</span>
+                                    <span className="font-semibold text-slate-800 dark:text-slate-200">
+                                        {displayAge}
+                                    </span>
+                                </p>
+                                <p className="flex justify-between">
+                                    <span>{t("patientList.sex")}</span>
+                                    <span className="font-semibold text-slate-800 dark:text-slate-200">
+                                        {displaySex}
+                                    </span>
+                                </p>
+                                <div className="mt-2 pt-2 border-t border-slate-100 dark:border-white/10 flex justify-between items-center">
                                     <span>{t("patientList.confidence")}</span>
-                                    <span className="font-bold text-gray-900 dark:text-white">{(prob * 100).toFixed(1)}%</span>
+                                    <span className="font-bold text-slate-900 dark:text-white">
+                                        {(prob * 100).toFixed(1)}%
+                                    </span>
                                 </div>
                             </div>
                         </div>
@@ -353,8 +419,8 @@ export default function BatchHistoryDetailPage() {
             </div>
 
             {loadingMore && (
-                <div className="flex justify-center gap-2 py-4 text-gray-500">
-                    <div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+                <div className="flex justify-center items-center gap-2 py-6 text-sm text-slate-500 dark:text-slate-400">
+                    <div className="w-5 h-5 border-2 border-[#4361EE] border-t-transparent rounded-full animate-spin"></div>
                     <span>{t("state.loadingMore")}</span>
                 </div>
             )}
