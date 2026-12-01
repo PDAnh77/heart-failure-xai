@@ -10,23 +10,24 @@ const MetricCompare = ({ label, before, after }: MetricCompareProps) => {
     const isBetter = after >= before;
 
     return (
-        <div className="flex flex-col items-center p-3 bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-gray-100 dark:border-gray-800">
-            <span className="text-xs font-bold text-gray-500 uppercase">
+        <div className="flex flex-col items-center p-3.5 bg-slate-50/80 dark:bg-white/5 rounded-xl border border-slate-200/70 dark:border-white/10">
+            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 {label}
             </span>
 
-            <div className="mt-2 flex items-center gap-3">
-                <span className="text-lg font-medium text-gray-400">
+            <div className="mt-1.5 flex items-center gap-3">
+                <span className="text-base font-medium text-slate-400 dark:text-slate-500">
                     {(before * 100).toFixed(2)}%
                 </span>
 
-                <FaLongArrowAltRight />
+                <FaLongArrowAltRight className="text-slate-400 dark:text-slate-500 text-sm" />
 
                 <span
-                    className={`text-xl font-bold ${isBetter
-                            ? "text-[#4361EE] dark:text-indigo-300"
-                            : "text-red-500"
-                        }`}
+                    className={`text-lg font-extrabold ${
+                        isBetter
+                            ? "text-[#4361EE] dark:text-indigo-400"
+                            : "text-rose-600 dark:text-rose-400"
+                    }`}
                 >
                     {(after * 100).toFixed(2)}%
                 </span>

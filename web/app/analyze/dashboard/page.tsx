@@ -18,7 +18,7 @@ function DashboardContent() {
 
     const imputation = searchParams.get("imputation") || "auto";
     const balancing = searchParams.get("balancing") || "no";
-    
+
     const size = searchParams.get("size") ? Number(searchParams.get("size")) : 80;
     const mutationRate = searchParams.get("mutation_rate") ? Number(searchParams.get("mutation_rate")) : 0.2;
     const testSize = searchParams.get("test_size") ? Number(searchParams.get("test_size")) : 0.3;
@@ -26,8 +26,7 @@ function DashboardContent() {
     const nParents = nParentsStr ? Number(nParentsStr) : undefined;
     const modelParam = searchParams.get("model");
     const isLocal = isLocalEnvironment();
-    const model = (modelParam && (modelParam !== "random_forest" || isLocal)) ? modelParam : "decision_tree";
-
+    const model = modelParam && (modelParam !== "random_forest" || isLocal) ? modelParam : "decision_tree";
 
     const [activeTab, setActiveTab] = useState<"eda" | "fs">("eda");
     const [processedId, setProcessedId] = useState<string | null>(null);
@@ -41,74 +40,100 @@ function DashboardContent() {
 
     if (loading) {
         return (
-            <div className="flex items-center justify-center h-full min-h-[50vh]">
-                <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-                <span className="ml-3 text-gray-500 font-medium">{t("verifying")}</span>
+            <div className="flex items-center justify-center h-full min-h-[50vh] gap-2.5">
+                <div className="w-6 h-6 border-2 border-[#4361EE] border-t-transparent rounded-full animate-spin"></div>
+                <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">{t("verifying")}</span>
             </div>
         );
     }
 
     if (!user) {
-        return null; 
+        return null;
     }
 
     if (!datasetId || !targetColumn) {
         return (
             <div className="flex flex-col items-center justify-center h-full min-h-[50vh]">
-                <p className="text-gray-500">{t("missingInfo")}</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">{t("missingInfo")}</p>
             </div>
         );
     }
 
     return (
-        <div className="flex flex-col h-full">
-            <div className="=z-40 pt-4 pb-0">
-                {/* Phần Tiêu đề */}
-                <div className="flex items-center gap-4 mb-4 px-4">
-                    <div>
-                        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{t("title")}</h1>
-                        <p className="text-gray-500 dark:text-gray-400 mt-1">
-                            {t("targetFeature")} <span className="font-bold text-[#4361EE] uppercase bg-[#4361EE]/10 px-2 py-0.5 rounded ml-1">{targetColumn}</span>
-                        </p>
-                    </div>
+        <div className="w-full max-w-6xl mx-auto px-2 sm:px-4 py-2 pb-10 flex flex-col">
+            {/* Header + Segmented Pill Tab Switcher */}
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+                <div>
+                    <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                        {t("title")}
+                    </h1>
+                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 flex flex-wrap items-center gap-1.5">
+                        <span>{t("targetFeature")}</span>
+                        <span className="font-bold text-[#4361EE] dark:text-indigo-300 uppercase bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-100 dark:border-indigo-500/20 px-2.5 py-0.5 rounded-lg text-xs">
+                            {targetColumn}
+                        </span>
+                    </p>
                 </div>
 
-                {/* Phần Tab Điều hướng */}
-                <div className="flex border-b border-gray-200 dark:border-gray-700 px-4">
+                <div
+                    role="tablist"
+                    className="inline-flex items-center p-1 rounded-full bg-slate-200/70 dark:bg-white/10 border border-slate-200/80 dark:border-white/10 shrink-0 self-start lg:self-auto"
+                >
                     <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTab === "eda"}
                         onClick={() => setActiveTab("eda")}
-                        className={`flex items-center cursor-pointer p-2 gap-2 mr-2 font-medium transition-all border-b-2 ${activeTab === "eda"
-                                ? "border-[#4361EE] text-[#4361EE]"
-                                : "border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-                            }`}
+                        className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-semibold cursor-pointer transition-all duration-150 ${
+                            activeTab === "eda"
+                                ? "bg-white dark:bg-[#1E1F25] text-slate-900 dark:text-white shadow-xs"
+                                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                        }`}
                     >
-                        <FiBarChart2 className="text-lg" />
-                        {t("tabs.eda")}
+                        <FiBarChart2
+                            className={`text-base ${
+                                activeTab === "eda"
+                                    ? "text-[#4361EE] dark:text-indigo-400"
+                                    : "text-slate-500 dark:text-slate-400"
+                            }`}
+                        />
+                        <span>{t("tabs.eda")}</span>
                     </button>
                     <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTab === "fs"}
                         onClick={() => setActiveTab("fs")}
                         disabled={!processedId}
-                        className={`flex items-center cursor-pointer px-2 gap-2 font-medium transition-all border-b-2 ${!processedId ? "opacity-50 cursor-not-allowed text-gray-400" :
-                                activeTab === "fs"
-                                    ? "border-[#4361EE] text-[#4361EE]"
-                                    : "border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-                            }`}
+                        className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-semibold transition-all duration-150 ${
+                            !processedId
+                                ? "opacity-50 cursor-not-allowed text-slate-400 dark:text-slate-500"
+                                : activeTab === "fs"
+                                ? "bg-white dark:bg-[#1E1F25] text-slate-900 dark:text-white shadow-xs cursor-pointer"
+                                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                        }`}
                     >
-                        <FiCpu className="text-lg" />
-                        {t("tabs.featureSelection")}
+                        <FiCpu
+                            className={`text-base ${
+                                activeTab === "fs" && processedId
+                                    ? "text-[#4361EE] dark:text-indigo-400"
+                                    : "text-slate-500 dark:text-slate-400"
+                            }`}
+                        />
+                        <span>{t("tabs.featureSelection")}</span>
                     </button>
                 </div>
             </div>
 
-            {/* VÙNG CHỨA NỘI DUNG CỦA TAB */}
-            <div className="px-4 relative">
+            {/* Tab Content */}
+            <div className="relative">
                 <div className={`${activeTab === "eda" ? "block" : "hidden"}`}>
                     <EDATab
                         datasetId={datasetId}
                         targetColumn={targetColumn}
                         imputation={imputation}
                         onProcessed={(id) => setProcessedId(id)}
-                        />
+                    />
                 </div>
 
                 <div className={`${activeTab === "fs" ? "block" : "hidden"}`}>
@@ -123,7 +148,6 @@ function DashboardContent() {
                         modelName={model}
                     />
                 </div>
-
             </div>
         </div>
     );
@@ -131,11 +155,13 @@ function DashboardContent() {
 
 export default function AnalysisDashboard() {
     return (
-        <Suspense fallback={
-            <div className="flex items-center justify-center h-full min-h-[50vh]">
-                <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-            </div>
-        }>
+        <Suspense
+            fallback={
+                <div className="flex items-center justify-center h-full min-h-[50vh]">
+                    <div className="w-8 h-8 border-2 border-[#4361EE] border-t-transparent rounded-full animate-spin"></div>
+                </div>
+            }
+        >
             <DashboardContent />
         </Suspense>
     );
