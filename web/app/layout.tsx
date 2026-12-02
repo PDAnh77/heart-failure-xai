@@ -68,9 +68,9 @@ export default async function RootLayout({
           <AuthProvider>
             <ThemeProvider attribute="class" enableSystem defaultTheme="system">
               <SettingsProvider>
-                <div className="flex flex-col lg:flex-row h-screen">
+                <div className="flex flex-col lg:flex-row h-screen bg-slate-50/70 dark:bg-[#0B0C0E]">
                   <Sidebar />
-                  <main className="flex-1 p-4 h-full overflow-y-auto">
+                  <main className="flex-1 p-4 h-full overflow-y-auto [scrollbar-gutter:stable]">
                     <GlobalSnowWrapper />
                     {children}
                     <AppToaster />

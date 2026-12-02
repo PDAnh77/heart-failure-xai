@@ -85,13 +85,13 @@ export default function CustomSelect({
     const selectedOption = options.find((o) => o.value === selected);
     const selectedLabel = selectedOption?.label;
 
-    const baseClass = `flex items-center justify-between w-full h-12 rounded-xl px-4 text-base outline-none transition-colors duration-150 select-none transform-gpu backface-hidden ${
+    const baseClass = `flex items-center justify-between w-full h-11 rounded-xl px-3.5 text-sm outline-none transition-colors duration-150 select-none transform-gpu backface-hidden ${
         disabled ? "opacity-60 cursor-not-allowed" : "cursor-pointer"
     }`;
 
     const stateClass = isInvalid
         ? `bg-red-50 text-red-800 border border-red-500 dark:bg-red-900/20 dark:text-red-200`
-        : `bg-gray-50 text-gray-900 border border-gray-300 dark:bg-gray-900/70 dark:text-white dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800/90 hover:border-gray-400 dark:hover:border-gray-500`;
+        : `bg-white text-slate-900 border border-slate-200 dark:bg-[#1C1D22] dark:text-white dark:border-white/15 hover:border-slate-300 dark:hover:border-white/25`;
 
     return (
         <div className={`relative ${className}`} ref={containerRef}>

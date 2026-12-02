@@ -142,7 +142,6 @@ export default function Upload() {
             return;
         }
 
-        // Validate Genetic Algorithm parameters
         if (size < 10 || size > 200) {
             toast.error(t("toast.invalidSize"));
             return;
@@ -170,7 +169,6 @@ export default function Upload() {
             }
         }
 
-        // Build query parameters to pass to the dashboard
         const queryParams = new URLSearchParams({
             id: datasetId as string,
             target: selectedTarget,
@@ -179,7 +177,7 @@ export default function Upload() {
             size: size.toString(),
             mutation_rate: mutationRate.toString(),
             test_size: testSize.toString(),
-            model: modelName
+            model: modelName,
         });
 
         if (nParents !== "") queryParams.append("n_parents", nParents.toString());
@@ -187,107 +185,117 @@ export default function Upload() {
         router.push(`/analyze/dashboard?${queryParams.toString()}`);
     };
 
-    const inputClass = "w-full p-3 mt-1 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none transition-shadow";
+    const inputClass =
+        "block w-full h-11 rounded-xl px-3.5 text-sm font-medium bg-white text-slate-900 border border-slate-200 hover:border-slate-300 placeholder:text-slate-400 placeholder:font-normal dark:bg-[#1C1D22] dark:text-white dark:border-white/15 dark:hover:border-white/25 dark:placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-[#4361EE]/25 focus:border-[#4361EE] dark:focus:border-indigo-400 shadow-xs transition-colors";
+    const labelClass = "block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5";
+    const helperClass = "mt-1.5 text-xs text-slate-500 dark:text-slate-400";
 
     return (
-        <div className="p-4 h-full flex flex-col">
-            <div>
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{t("title")}</h1>
-                <p className="mt-1 text-gray-600 dark:text-gray-400">
+        <div className="w-full max-w-6xl mx-auto px-2 sm:px-4 py-2 h-full flex flex-col">
+            <div className="mb-6">
+                <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                    {t("title")}
+                </h1>
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                     {t("subtitle")}
                 </p>
             </div>
 
-            <div className={`flex flex-col ${!datasetId ? "justify-center" : "justify-start"} items-center flex-1 ${!datasetId ? "" : "mt-8 mb-10"} w-full`}>
-                <div className="w-full max-w-2xl">
-
-                    {/* Dropzone Area */}
-                    <div
-                        onDragOver={handleDragOver}
-                        onDragLeave={handleDragLeave}
-                        onDrop={handleDrop}
-                        className={`relative border-2 border-dashed rounded-xl p-10 transition-all duration-200 flex flex-col items-center justify-center my-auto
-                            ${isDragging
-                                ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20"
-                                : "border-gray-300 bg-gray-50 dark:border-gray-500 dark:bg-gray-800/50 hover:border-gray-400 dark:hover:border-gray-500"
+            <div
+                className={`flex flex-col ${
+                    !datasetId ? "justify-center" : "justify-start"
+                } items-center flex-1 pb-10 w-full`}
+            >
+                <div className="w-full max-w-3xl space-y-4">
+                    {/* Dropzone Card */}
+                    <div className="bg-white dark:bg-[#141518] rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs p-6">
+                        <div
+                            onDragOver={handleDragOver}
+                            onDragLeave={handleDragLeave}
+                            onDrop={handleDrop}
+                            className={`relative border-2 border-dashed rounded-xl p-10 transition-all duration-200 flex flex-col items-center justify-center ${
+                                isDragging
+                                    ? "border-[#4361EE] bg-[#4361EE]/5 dark:bg-indigo-900/20"
+                                    : "border-slate-300 bg-slate-50/70 dark:border-white/15 dark:bg-white/5 hover:border-slate-400 dark:hover:border-white/25"
                             }`}
-                    >
-                        {!file ? (
-                            <>
-                                <div className="bg-indigo-100 dark:bg-indigo-900/50 p-4 rounded-full mb-4">
-                                    <FaUpload className="w-8 h-8 text-indigo-600 dark:text-indigo-400" />
-                                </div>
-                                <p className="text-lg font-medium text-gray-700 dark:text-gray-300 text-center">
-                                    {t("dropzone.dragDrop")}
-                                </p>
-                                <p className="text-sm text-gray-500 dark:text-gray-400 mb-4 text-center">
-                                    {t("dropzone.clickUpload")}
-                                </p>
-                                <input
-                                    type="file"
-                                    accept=".csv,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
-                                    onChange={handleFileChange}
-                                    disabled={isUploading}
-                                    ref={fileInputRef}
-                                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
-                                />
-                                <span className="px-4 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-lg text-sm font-semibold shadow-sm pointer-events-none">
-                                    {t("dropzone.chooseFile")}
-                                </span>
-                            </>
-                        ) : (
-                            <div className="w-full flex items-center justify-between bg-white dark:bg-gray-800 p-4 rounded-lg border border-green-200 dark:border-green-900/50 shadow-sm">
-                                <div className="flex items-center space-x-4">
-                                    <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
-                                        <FiFileText className="w-6 h-6 text-green-600 dark:text-green-400" />
+                        >
+                            {!file ? (
+                                <>
+                                    <div className="bg-indigo-50 dark:bg-indigo-500/15 p-4 rounded-2xl mb-4">
+                                        <FaUpload className="w-7 h-7 text-[#4361EE] dark:text-indigo-400" />
                                     </div>
-                                    <div className="overflow-hidden">
-                                        <p className="text-sm font-semibold text-gray-800 dark:text-gray-200 truncate max-w-[200px] sm:max-w-[300px]">
-                                            {file.name}
-                                        </p>
-                                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                                            {(file.size / 1024 / 1024).toFixed(2)} MB
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="flex items-center space-x-2">
-                                    {isUploading && (
-                                        <div className="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin mr-2"></div>
-                                    )}
-                                    <button
-                                        onClick={removeFile}
+                                    <p className="text-base font-semibold text-slate-800 dark:text-slate-200 text-center">
+                                        {t("dropzone.dragDrop")}
+                                    </p>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4 text-center">
+                                        {t("dropzone.clickUpload")}
+                                    </p>
+                                    <input
+                                        type="file"
+                                        accept=".csv,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
+                                        onChange={handleFileChange}
                                         disabled={isUploading}
-                                        className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors hover:cursor-pointer disabled:opacity-50"
-                                    >
-                                        <IoMdClose className="w-5 h-5 text-red-500" />
-                                    </button>
+                                        ref={fileInputRef}
+                                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
+                                    />
+                                    <span className="px-4 py-2 bg-white dark:bg-[#1C1D22] border border-slate-200 dark:border-white/15 text-slate-700 dark:text-slate-200 rounded-xl text-sm font-semibold shadow-xs pointer-events-none">
+                                        {t("dropzone.chooseFile")}
+                                    </span>
+                                </>
+                            ) : (
+                                <div className="w-full flex items-center justify-between bg-white dark:bg-[#1C1D22] p-4 rounded-xl border border-emerald-200 dark:border-emerald-900/50 shadow-xs">
+                                    <div className="flex items-center space-x-4">
+                                        <div className="p-2.5 bg-emerald-50 dark:bg-emerald-900/30 rounded-xl">
+                                            <FiFileText className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                                        </div>
+                                        <div className="overflow-hidden">
+                                            <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate max-w-[200px] sm:max-w-[360px]">
+                                                {file.name}
+                                            </p>
+                                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                                                {(file.size / 1024 / 1024).toFixed(2)} MB
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                        {isUploading && (
+                                            <div className="w-5 h-5 border-2 border-[#4361EE] border-t-transparent rounded-full animate-spin mr-2"></div>
+                                        )}
+                                        <button
+                                            onClick={removeFile}
+                                            disabled={isUploading}
+                                            className="p-2 hover:bg-slate-100 dark:hover:bg-white/10 rounded-full transition-colors cursor-pointer disabled:opacity-50"
+                                        >
+                                            <IoMdClose className="w-5 h-5 text-rose-500" />
+                                        </button>
+                                    </div>
                                 </div>
-                            </div>
-                        )}
+                            )}
+                        </div>
                     </div>
 
                     {/* Retry Upload Button if failed */}
                     {file && !datasetId && !isUploading && (
                         <button
                             onClick={() => handleUpload(file)}
-                            className="mt-6 w-full py-3 flex justify-center items-center gap-2 bg-indigo-600 hover:bg-indigo-700 hover:cursor-pointer text-white font-bold rounded-lg transition-colors shadow-lg"
+                            className="w-full py-3 flex justify-center items-center gap-2 bg-[#4361EE] hover:bg-[#3651D4] cursor-pointer text-white text-sm font-semibold rounded-xl transition-colors shadow-sm shadow-[#4361EE]/25"
                         >
                             {t("uploadBtn.upload")}
                         </button>
                     )}
 
-                    {/* Configurations Area */}
+                    {/* Configurations Card */}
                     {datasetId && columns.length > 0 && (
-                        <div className="mt-6 mb-10 p-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl">
-
-                            <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-6 pb-2 border-b border-gray-200 dark:border-gray-700">
+                        <div className="p-6 bg-white dark:bg-[#141518] border border-slate-200/80 dark:border-white/10 rounded-2xl shadow-xs">
+                            <h3 className="text-base font-bold text-slate-900 dark:text-white mb-5 pb-3 border-b border-slate-100 dark:border-white/10">
                                 {t("configuration.title")}
                             </h3>
 
-                            {/* --- Target Selection (Always visible) --- */}
-                            <div className="mb-6">
-                                <label htmlFor="target-column" className="block text-base font-semibold text-gray-800 dark:text-gray-200 mb-2">
-                                    {t("configuration.targetColumn.label")} <span className="text-red-500">*</span>
+                            {/* Target Selection */}
+                            <div className="mb-5">
+                                <label htmlFor="target-column" className={labelClass}>
+                                    {t("configuration.targetColumn.label")}{" "}
+                                    <span className="text-rose-500 font-bold">*</span>
                                 </label>
                                 <CustomSelect
                                     id="target-column"
@@ -296,30 +304,32 @@ export default function Upload() {
                                     onChange={setSelectedTarget}
                                     options={columns.map((col) => ({ value: col, label: col }))}
                                 />
-                                <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">{t("configuration.targetColumn.desc")}</p>
+                                <p className={helperClass}>{t("configuration.targetColumn.desc")}</p>
                             </div>
 
-                            {/* --- Preprocessing Settings --- */}
-                            <div className="border-t border-gray-100 dark:border-gray-700 pt-4 mt-6">
+                            {/* Preprocessing Settings */}
+                            <div className="border-t border-slate-100 dark:border-white/10 pt-4 mt-5">
                                 <button
+                                    type="button"
                                     onClick={() => setIsPreprocessingOpen(!isPreprocessingOpen)}
-                                    className="flex justify-between items-center w-full group hover:cursor-pointer"
+                                    className="flex justify-between items-center w-full group cursor-pointer"
                                 >
-                                    <h4 className="text-lg font-semibold text-indigo-600 dark:text-indigo-400 group-hover:text-indigo-700 transition-colors">
+                                    <h4 className="text-sm font-bold text-[#4361EE] dark:text-indigo-400 group-hover:text-[#3651D4] transition-colors">
                                         {t("configuration.preprocessing.title")}
                                     </h4>
-                                    <div className="p-1 rounded-md">
-                                        {isPreprocessingOpen ?
-                                            <FiChevronUp className="w-5 h-5 text-gray-500" /> :
-                                            <FiChevronDown className="w-5 h-5 text-gray-500" />
-                                        }
+                                    <div className="p-1 rounded-lg text-slate-400 group-hover:bg-slate-100 dark:group-hover:bg-white/10 transition-colors">
+                                        {isPreprocessingOpen ? (
+                                            <FiChevronUp className="w-4 h-4" />
+                                        ) : (
+                                            <FiChevronDown className="w-4 h-4" />
+                                        )}
                                     </div>
                                 </button>
 
                                 {isPreprocessingOpen && (
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6 mb-2 animate-in fade-in duration-300">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-4 mb-1 animate-in fade-in duration-200">
                                         <div>
-                                            <label htmlFor="imputation" className="block text-sm font-semibold text-gray-800 dark:text-gray-200 mb-2">
+                                            <label htmlFor="imputation" className={labelClass}>
                                                 {t("configuration.preprocessing.imputation.label")}
                                             </label>
                                             <CustomSelect
@@ -333,11 +343,13 @@ export default function Upload() {
                                                     { value: "mean", label: t("configuration.preprocessing.imputation.mean") },
                                                 ]}
                                             />
-                                            <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{t("configuration.preprocessing.imputation.desc")}</p>
+                                            <p className={helperClass}>
+                                                {t("configuration.preprocessing.imputation.desc")}
+                                            </p>
                                         </div>
 
                                         <div>
-                                            <label htmlFor="balancing" className="block text-sm font-semibold text-gray-800 dark:text-gray-200 mb-2">
+                                            <label htmlFor="balancing" className={labelClass}>
                                                 {t("configuration.preprocessing.balancing.label")}
                                             </label>
                                             <CustomSelect
@@ -350,35 +362,38 @@ export default function Upload() {
                                                     { value: "smote", label: t("configuration.preprocessing.balancing.smote") },
                                                 ]}
                                             />
-                                            <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                                                <strong>{t("configuration.preprocessing.balancing.note")}</strong> {t("configuration.preprocessing.balancing.desc")}
+                                            <p className={helperClass}>
+                                                <strong>{t("configuration.preprocessing.balancing.note")}</strong>{" "}
+                                                {t("configuration.preprocessing.balancing.desc")}
                                             </p>
                                         </div>
                                     </div>
                                 )}
                             </div>
 
-                            {/* --- Feature Selection Settings --- */}
-                            <div className="border-t border-gray-100 dark:border-gray-700 pt-4 mt-4">
+                            {/* Feature Selection Settings */}
+                            <div className="border-t border-slate-100 dark:border-white/10 pt-4 mt-4">
                                 <button
+                                    type="button"
                                     onClick={() => setIsFeatureSelectionOpen(!isFeatureSelectionOpen)}
-                                    className="flex justify-between items-center w-full group hover:cursor-pointer"
+                                    className="flex justify-between items-center w-full group cursor-pointer"
                                 >
-                                    <h4 className="text-lg font-semibold text-indigo-600 dark:text-indigo-400 group-hover:text-indigo-700 transition-colors">
+                                    <h4 className="text-sm font-bold text-[#4361EE] dark:text-indigo-400 group-hover:text-[#3651D4] transition-colors">
                                         {t("configuration.featureSelection.title")}
                                     </h4>
-                                    <div className="p-1 rounded-md">
-                                        {isFeatureSelectionOpen ?
-                                            <FiChevronUp className="w-5 h-5 text-gray-500" /> :
-                                            <FiChevronDown className="w-5 h-5 text-gray-500" />
-                                        }
+                                    <div className="p-1 rounded-lg text-slate-400 group-hover:bg-slate-100 dark:group-hover:bg-white/10 transition-colors">
+                                        {isFeatureSelectionOpen ? (
+                                            <FiChevronUp className="w-4 h-4" />
+                                        ) : (
+                                            <FiChevronDown className="w-4 h-4" />
+                                        )}
                                     </div>
                                 </button>
 
                                 {isFeatureSelectionOpen && (
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-6 mb-2">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-4 mb-1 animate-in fade-in duration-200">
                                         <div className="sm:col-span-2 lg:col-span-3">
-                                            <label htmlFor="fs-model" className="block text-sm font-semibold text-gray-800 dark:text-gray-200 mb-2">
+                                            <label htmlFor="fs-model" className={labelClass}>
                                                 {t("configuration.featureSelection.model.label")}
                                             </label>
                                             <CustomSelect
@@ -387,35 +402,80 @@ export default function Upload() {
                                                 onChange={setModelName}
                                                 options={getFeatureSelectionModelOptions(isLocal)}
                                             />
-                                            <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{t("configuration.featureSelection.model.desc")}</p>
+                                            <p className={helperClass}>
+                                                {t("configuration.featureSelection.model.desc")}
+                                            </p>
                                         </div>
                                         <div>
-                                            <label htmlFor="size" className="block text-sm font-semibold text-gray-800 dark:text-gray-200">
+                                            <label htmlFor="size" className={labelClass}>
                                                 {t("configuration.featureSelection.size.label")}
                                             </label>
-                                            <input type="number" id="size" min={10} max={200} value={size} onChange={(e) => setSize(Number(e.target.value))} className={inputClass} />
-                                            <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{t("configuration.featureSelection.size.desc")}</p>
+                                            <input
+                                                type="number"
+                                                id="size"
+                                                min={10}
+                                                max={200}
+                                                value={size}
+                                                onChange={(e) => setSize(Number(e.target.value))}
+                                                className={inputClass}
+                                            />
+                                            <p className={helperClass}>
+                                                {t("configuration.featureSelection.size.desc")}
+                                            </p>
                                         </div>
                                         <div>
-                                            <label htmlFor="mutation-rate" className="block text-sm font-semibold text-gray-800 dark:text-gray-200">
+                                            <label htmlFor="mutation-rate" className={labelClass}>
                                                 {t("configuration.featureSelection.mutationRate.label")}
                                             </label>
-                                            <input type="number" step="0.01" id="mutation-rate" min={0.01} max={0.5} value={mutationRate} onChange={(e) => setMutationRate(Number(e.target.value))} className={inputClass} />
-                                            <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{t("configuration.featureSelection.mutationRate.desc")}</p>
+                                            <input
+                                                type="number"
+                                                step="0.01"
+                                                id="mutation-rate"
+                                                min={0.01}
+                                                max={0.5}
+                                                value={mutationRate}
+                                                onChange={(e) => setMutationRate(Number(e.target.value))}
+                                                className={inputClass}
+                                            />
+                                            <p className={helperClass}>
+                                                {t("configuration.featureSelection.mutationRate.desc")}
+                                            </p>
                                         </div>
                                         <div>
-                                            <label htmlFor="n-parents" className="block text-sm font-semibold text-gray-800 dark:text-gray-200">
+                                            <label htmlFor="n-parents" className={labelClass}>
                                                 {t("configuration.featureSelection.nParents.label")}
                                             </label>
-                                            <input type="number" id="n-parents" value={nParents} onChange={(e) => setNParents(e.target.value ? Number(e.target.value) : "")} placeholder={t("configuration.featureSelection.nParents.placeholder")} className={inputClass} />
-                                            <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{t("configuration.featureSelection.nParents.desc")}</p>
+                                            <input
+                                                type="number"
+                                                id="n-parents"
+                                                value={nParents}
+                                                onChange={(e) =>
+                                                    setNParents(e.target.value ? Number(e.target.value) : "")
+                                                }
+                                                placeholder={t("configuration.featureSelection.nParents.placeholder")}
+                                                className={inputClass}
+                                            />
+                                            <p className={helperClass}>
+                                                {t("configuration.featureSelection.nParents.desc")}
+                                            </p>
                                         </div>
                                         <div>
-                                            <label htmlFor="test-size" className="block text-sm font-semibold text-gray-800 dark:text-gray-200">
+                                            <label htmlFor="test-size" className={labelClass}>
                                                 {t("configuration.featureSelection.testSize.label")}
                                             </label>
-                                            <input type="number" step="0.05" id="test-size" min={0.1} max={0.5} value={testSize} onChange={(e) => setTestSize(Number(e.target.value))} className={inputClass} />
-                                            <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{t("configuration.featureSelection.testSize.desc")}</p>
+                                            <input
+                                                type="number"
+                                                step="0.05"
+                                                id="test-size"
+                                                min={0.1}
+                                                max={0.5}
+                                                value={testSize}
+                                                onChange={(e) => setTestSize(Number(e.target.value))}
+                                                className={inputClass}
+                                            />
+                                            <p className={helperClass}>
+                                                {t("configuration.featureSelection.testSize.desc")}
+                                            </p>
                                         </div>
                                     </div>
                                 )}
@@ -424,7 +484,7 @@ export default function Upload() {
                             <button
                                 onClick={handleProceed}
                                 disabled={!selectedTarget}
-                                className="mt-8 w-full py-3 hover:cursor-pointer bg-green-600 hover:bg-green-700 disabled:bg-gray-400 dark:disabled:bg-gray-700 disabled:hover:bg-gray-400 dark:disabled:hover:bg-gray-700 disabled:pointer-events-none text-white font-bold rounded-lg transition-colors shadow-lg"
+                                className="mt-6 w-full py-3 cursor-pointer bg-[#4361EE] hover:bg-[#3651D4] disabled:bg-slate-300 dark:disabled:bg-white/10 disabled:text-slate-500 disabled:pointer-events-none text-white text-sm font-semibold rounded-xl transition-colors shadow-sm shadow-[#4361EE]/25"
                             >
                                 {t("configuration.confirmBtn")}
                             </button>

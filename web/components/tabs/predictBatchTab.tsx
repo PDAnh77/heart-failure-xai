@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState, useRef, DragEvent, ChangeEvent } from "react";
+import { useState, useRef, DragEvent, ChangeEvent, ReactNode } from "react";
 import { useAuth } from "@/context/authcontext";
 import { api } from "@/lib/api";
 import toast from "react-hot-toast";
@@ -9,7 +9,11 @@ import { FiFileText, FiInfo } from "react-icons/fi";
 import { IoMdClose } from "react-icons/io";
 import { useTranslations } from "next-intl";
 
-export default function PredictBatchTab() {
+interface PredictBatchTabProps {
+    tabSwitcher?: ReactNode;
+}
+
+export default function PredictBatchTab({ tabSwitcher }: PredictBatchTabProps) {
     const router = useRouter();
     const t = useTranslations("predictBatch");
     const tCommon = useTranslations("common");
@@ -74,7 +78,7 @@ export default function PredictBatchTab() {
         if (fileInputRef.current) fileInputRef.current.value = "";
     };
 
-    // Upload file to get dataset_id
+    // Upload file để lấy dataset_id
     const handleUpload = async (fileToUpload?: File) => {
         const targetFile = fileToUpload || file;
         if (authLoading || !targetFile) return;
@@ -112,7 +116,7 @@ export default function PredictBatchTab() {
         }
     };
 
-    // Run Batch Prediction
+    // Chạy dự đoán hàng loạt
     const handlePredict = async () => {
         toast.dismiss();
 
@@ -128,7 +132,7 @@ export default function PredictBatchTab() {
             pushNewHistoryItem({
                 id: historyId,
                 type: "batch",
-                created_at: res.data.created_at || new Date().toISOString()
+                created_at: res.data.created_at || new Date().toISOString(),
             });
 
             router.push(`/prediction-history/batch/${historyId}`);
@@ -163,108 +167,119 @@ export default function PredictBatchTab() {
     };
 
     return (
-        <div className="p-4 h-full flex flex-col">
-            <div className="flex justify-between items-start md:items-center flex-col md:flex-row gap-4">
+        <div className="w-full max-w-6xl mx-auto px-2 sm:px-4 py-2 h-full flex flex-col">
+            {/* Top Header: Title + Segmented Tab Switcher */}
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-5">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{t("title")}</h1>
-                    <p className="mt-1 text-gray-600 dark:text-gray-400">
+                    <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                        {t("title")}
+                    </h1>
+                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                         {t("subtitle")}
                     </p>
                 </div>
+
+                {tabSwitcher && (
+                    <div className="flex items-center shrink-0">{tabSwitcher}</div>
+                )}
             </div>
 
-            <div className="flex flex-col justify-start items-center flex-1 mt-8 mb-10 w-full">
-                <div className="w-full max-w-2xl">
-                    {/* Dropzone Area */}
-                    <div
-                        onDragOver={handleDragOver}
-                        onDragLeave={handleDragLeave}
-                        onDrop={handleDrop}
-                        className={`relative border-2 border-dashed rounded-xl p-10 transition-all duration-200 flex flex-col items-center justify-center my-auto
-                            ${isDragging
-                                ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20"
-                                : "border-gray-300 bg-gray-50 dark:border-gray-500 dark:bg-gray-800/50 hover:border-gray-400 dark:hover:border-gray-500"
+            <div className="flex flex-col justify-start items-center flex-1 mb-10 w-full">
+                <div className="w-full max-w-3xl space-y-4">
+                    {/* Dropzone Card */}
+                    <div className="bg-white dark:bg-[#141518] rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs p-6">
+                        <div
+                            onDragOver={handleDragOver}
+                            onDragLeave={handleDragLeave}
+                            onDrop={handleDrop}
+                            className={`relative border-2 border-dashed rounded-xl p-10 transition-all duration-200 flex flex-col items-center justify-center ${
+                                isDragging
+                                    ? "border-[#4361EE] bg-[#4361EE]/5 dark:bg-indigo-900/20"
+                                    : "border-slate-300 bg-slate-50/70 dark:border-white/15 dark:bg-white/5 hover:border-slate-400 dark:hover:border-white/25"
                             }`}
-                    >
-                        {!file ? (
-                            <>
-                                <div className="bg-indigo-100 dark:bg-indigo-900/50 p-4 rounded-full mb-4">
-                                    <FaUpload className="w-8 h-8 text-indigo-600 dark:text-indigo-400" />
-                                </div>
-                                <p className="text-lg font-medium text-gray-700 dark:text-gray-300 text-center">
-                                    {t("dropzone.dragDrop")}
-                                </p>
-                                <p className="text-sm text-gray-500 dark:text-gray-400 mb-4 text-center">
-                                    {t("dropzone.formatLimit")}
-                                </p>
-                                <input
-                                    type="file"
-                                    accept=".csv,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
-                                    onChange={handleFileChange}
-                                    disabled={isUploading || isPredicting}
-                                    ref={fileInputRef}
-                                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
-                                />
-                                <span className="px-4 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-lg text-sm font-semibold shadow-sm pointer-events-none">
-                                    {t("dropzone.chooseFile")}
-                                </span>
-                            </>
-                        ) : (
-                            <div className="w-full flex items-center justify-between bg-white dark:bg-gray-800 p-4 rounded-lg border border-green-200 dark:border-green-900/50 shadow-sm">
-                                <div className="flex items-center space-x-4">
-                                    <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
-                                        <FiFileText className="w-6 h-6 text-green-600 dark:text-green-400" />
+                        >
+                            {!file ? (
+                                <>
+                                    <div className="bg-indigo-50 dark:bg-indigo-500/15 p-4 rounded-2xl mb-4">
+                                        <FaUpload className="w-7 h-7 text-[#4361EE] dark:text-indigo-400" />
                                     </div>
-                                    <div className="overflow-hidden">
-                                        <p className="text-sm font-semibold text-gray-800 dark:text-gray-200 truncate max-w-[200px] sm:max-w-[400px]">
-                                            {file.name}
-                                        </p>
-                                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                                            {(file.size / 1024 / 1024).toFixed(2)} MB
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="flex items-center space-x-2">
-                                    {isUploading && (
-                                        <div className="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin mr-2"></div>
-                                    )}
-                                    <button
-                                        type="button"
-                                        onClick={removeFile}
+                                    <p className="text-base font-semibold text-slate-800 dark:text-slate-200 text-center">
+                                        {t("dropzone.dragDrop")}
+                                    </p>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4 text-center">
+                                        {t("dropzone.formatLimit")}
+                                    </p>
+                                    <input
+                                        type="file"
+                                        accept=".csv,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
+                                        onChange={handleFileChange}
                                         disabled={isUploading || isPredicting}
-                                        className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors hover:cursor-pointer disabled:opacity-50"
-                                    >
-                                        <IoMdClose className="w-5 h-5 text-red-500" />
-                                    </button>
+                                        ref={fileInputRef}
+                                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
+                                    />
+                                    <span className="px-4 py-2 bg-white dark:bg-[#1C1D22] border border-slate-200 dark:border-white/15 text-slate-700 dark:text-slate-200 rounded-xl text-sm font-semibold shadow-xs pointer-events-none">
+                                        {t("dropzone.chooseFile")}
+                                    </span>
+                                </>
+                            ) : (
+                                <div className="w-full flex items-center justify-between bg-white dark:bg-[#1C1D22] p-4 rounded-xl border border-emerald-200 dark:border-emerald-900/50 shadow-xs">
+                                    <div className="flex items-center space-x-4">
+                                        <div className="p-2.5 bg-emerald-50 dark:bg-emerald-900/30 rounded-xl">
+                                            <FiFileText className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                                        </div>
+                                        <div className="overflow-hidden">
+                                            <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate max-w-[200px] sm:max-w-[400px]">
+                                                {file.name}
+                                            </p>
+                                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                                                {(file.size / 1024 / 1024).toFixed(2)} MB
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                        {isUploading && (
+                                            <div className="w-5 h-5 border-2 border-[#4361EE] border-t-transparent rounded-full animate-spin mr-2"></div>
+                                        )}
+                                        <button
+                                            type="button"
+                                            onClick={removeFile}
+                                            disabled={isUploading || isPredicting}
+                                            className="p-2 hover:bg-slate-100 dark:hover:bg-white/10 rounded-full transition-colors cursor-pointer disabled:opacity-50"
+                                        >
+                                            <IoMdClose className="w-5 h-5 text-rose-500" />
+                                        </button>
+                                    </div>
                                 </div>
-                            </div>
-                        )}
+                            )}
+                        </div>
                     </div>
 
                     {/* Retry Upload Button if failed */}
                     {file && !datasetId && !isUploading && (
                         <button
                             onClick={() => handleUpload(file)}
-                            className="mt-6 w-full py-3 flex justify-center items-center gap-2 bg-indigo-600 hover:bg-indigo-700 hover:cursor-pointer text-white font-bold rounded-lg transition-colors shadow-lg"
+                            className="w-full py-3 flex justify-center items-center gap-2 bg-[#4361EE] hover:bg-[#3651D4] cursor-pointer text-white font-semibold rounded-xl transition-colors shadow-sm"
                         >
                             {t("uploadBtn.upload")}
                         </button>
                     )}
 
-                    {/* Dataset Requirements Info (Show when no file is chosen) */}
+                    {/* Dataset Requirements Info */}
                     {!file && (
-                        <div className="mt-6 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-5 shadow-sm mb-10">
-                            <div className="flex items-center gap-2 mb-3">
-                                <FiInfo className="text-blue-600 dark:text-blue-400 w-5 h-5" />
-                                <h3 className="font-semibold text-blue-900 dark:text-blue-300 text-lg">
+                        <div className="bg-white dark:bg-[#141518] border border-slate-200/80 dark:border-white/10 rounded-2xl p-6 shadow-xs">
+                            <div className="flex items-center gap-2.5 mb-2.5">
+                                <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 flex items-center justify-center text-[#4361EE] dark:text-indigo-400">
+                                    <FiInfo className="w-4 h-4" />
+                                </div>
+                                <h3 className="font-bold text-slate-900 dark:text-white text-base">
                                     {t("requirements.title")}
                                 </h3>
                             </div>
-                            <p className="text-sm text-blue-800 dark:text-blue-200 mb-4">
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
                                 {t("requirements.description")}
                             </p>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-sm text-gray-700 dark:text-gray-300">
-                                <ul className="space-y-2 list-disc list-inside">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-sm text-slate-700 dark:text-slate-300">
+                                <ul className="space-y-1.5 list-disc list-inside">
                                     <li>{t("requirements.fields.age")}</li>
                                     <li>{t("requirements.fields.sex")}</li>
                                     <li>{t("requirements.fields.chestPainType")}</li>
@@ -272,7 +287,7 @@ export default function PredictBatchTab() {
                                     <li>{t("requirements.fields.cholesterol")}</li>
                                     <li>{t("requirements.fields.fastingBs")}</li>
                                 </ul>
-                                <ul className="space-y-2 list-disc list-inside">
+                                <ul className="space-y-1.5 list-disc list-inside">
                                     <li>{t("requirements.fields.restingEcg")}</li>
                                     <li>{t("requirements.fields.maxHr")}</li>
                                     <li>{t("requirements.fields.exerciseAngina")}</li>
@@ -285,12 +300,11 @@ export default function PredictBatchTab() {
 
                     {/* Prediction Action & Notice */}
                     {datasetId && (
-                        <div className="mt-6 mb-10 w-full animate-in fade-in duration-300">
-                            {/* Notice Info Box */}
-                            <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-5 mb-6 shadow-xs">
-                                <div className="flex items-center gap-2 mb-2">
+                        <div className="w-full space-y-4 animate-in fade-in duration-300">
+                            <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl p-5 shadow-xs">
+                                <div className="flex items-center gap-2 mb-1.5">
                                     <FiInfo className="text-amber-600 dark:text-amber-400 w-5 h-5 shrink-0" />
-                                    <p className="font-semibold text-amber-900 dark:text-amber-300">
+                                    <p className="font-semibold text-amber-900 dark:text-amber-300 text-sm">
                                         {t("configuration.systemNotice")}
                                     </p>
                                 </div>
@@ -299,15 +313,14 @@ export default function PredictBatchTab() {
                                 </p>
                             </div>
 
-                            {/* Submit Prediction Button */}
                             <button
                                 onClick={handlePredict}
                                 disabled={isPredicting || isUploading}
-                                className="w-full py-3.5 flex justify-center items-center gap-2 bg-green-600 hover:bg-green-700 disabled:bg-green-400 dark:disabled:bg-green-800 hover:cursor-pointer text-white font-bold rounded-xl transition-colors shadow-lg disabled:cursor-not-allowed text-base"
+                                className="w-full py-3 flex justify-center items-center gap-2 bg-[#4361EE] hover:bg-[#3651D4] disabled:bg-indigo-400 dark:disabled:bg-indigo-800 cursor-pointer text-white font-semibold rounded-xl transition-colors shadow-sm shadow-[#4361EE]/25 disabled:cursor-not-allowed text-sm"
                             >
                                 {isPredicting ? (
                                     <>
-                                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                                         {t("predictBtn.processing")}
                                     </>
                                 ) : (

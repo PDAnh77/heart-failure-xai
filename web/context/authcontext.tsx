@@ -2,11 +2,42 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { User } from "@/types/user";
 import { AuthContextType } from "@/types/auth_context";
-import { api, setAccessToken, setOnAuthFailure } from "@/lib/api";
+import {
+  api,
+  getAccessToken,
+  refreshAccessToken,
+  setAccessToken,
+  setOnAuthFailure,
+} from "@/lib/api";
 import { UnifiedHistoryItem } from "@/types/prediction";
-import axios from "axios";
 
 const AuthContext = createContext<AuthContextType | null>(null);
+
+// Dùng chung Promise khởi tạo để tránh StrictMode gọi /auth/refresh 2 lần liên tiếp
+let initAuthPromise: Promise<User | null> | null = null;
+
+const runInitializeAuth = (): Promise<User | null> => {
+  if (initAuthPromise) {
+    return initAuthPromise;
+  }
+
+  initAuthPromise = (async () => {
+    try {
+      if (!getAccessToken()) {
+        await refreshAccessToken();
+      }
+      const resUser = await api.get("/users/me");
+      return resUser.data as User;
+    } catch {
+      setAccessToken(null);
+      return null;
+    }
+  })().finally(() => {
+    initAuthPromise = null;
+  });
+
+  return initAuthPromise;
+};
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -18,35 +49,26 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   useEffect(() => {
+    let isCancelled = false;
+
     const initializeAuth = async () => {
-      try {
-        // Gọi refresh để lấy access token mới từ cookie
-        const resRefresh = await axios.post("/api/auth/refresh", {}, { withCredentials: true });
-        const newAccessToken = resRefresh.data.access_token;
-
-        setAccessToken(newAccessToken);
-
-        const resUser = await api.get("/users/me");
-        setUser(resUser.data);
-      } catch (error) {
-        // Nếu refresh lỗi (hết hạn hoàn toàn), coi như user chưa log in
-        setUser(null);
-        setAccessToken(null);
-      } finally {
+      const currentUser = await runInitializeAuth();
+      if (!isCancelled) {
+        setUser(currentUser);
         setLoading(false);
       }
     };
 
     initializeAuth();
 
-    // Register callback to handle auth failures
+    // callback khi phiên đăng nhập hết hạn thực sự
     const handleAuthFailure = () => {
       setUser(null);
     };
     setOnAuthFailure(handleAuthFailure);
 
     return () => {
-      // Cleanup callback on unmount
+      isCancelled = true;
       setOnAuthFailure(null);
     };
   }, []);
@@ -66,7 +88,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, newHistoryItem, pushNewHistoryItem, updateUser }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        login,
+        logout,
+        newHistoryItem,
+        pushNewHistoryItem,
+        updateUser,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
