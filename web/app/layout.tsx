@@ -70,7 +70,7 @@ export default async function RootLayout({
               <SettingsProvider>
                 <div className="flex flex-col lg:flex-row h-screen bg-slate-50/70 dark:bg-[#0B0C0E]">
                   <Sidebar />
-                  <main className="flex-1 p-4 h-full overflow-y-auto [scrollbar-gutter:stable]">
+                  <main className="flex-1 min-h-0 p-4 overflow-y-auto [scrollbar-gutter:stable]">
                     <GlobalSnowWrapper />
                     {children}
                     <AppToaster />

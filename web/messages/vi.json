@@ -149,7 +149,6 @@
   "predictIndividual": {
     "title": "Thông tin bệnh nhân",
     "description": "Vui lòng cung cấp thông tin bệnh nhân chính xác để cải thiện kết quả dự đoán",
-    "requiredNote": "Các trường có dấu * là bắt buộc",
     "buttons": {
       "autoFillSample": "Ví dụ mẫu",
       "loading": "Đang tải...",
