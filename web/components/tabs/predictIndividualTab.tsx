@@ -35,8 +35,6 @@ export default function PredictIndividualTab({ tabSwitcher }: PredictIndividualT
     const { user, loading: authLoading, logout, pushNewHistoryItem } = useAuth();
     const { savePrediction } = useSettings();
 
-    const RequiredMark = () => <span className="text-rose-500 font-bold ml-0.5">*</span>;
-
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const fieldName = e.target.name;
         if (invalidFields.includes(fieldName)) {
@@ -296,7 +294,7 @@ export default function PredictIndividualTab({ tabSwitcher }: PredictIndividualT
                         {/* Gender */}
                         <div>
                             <label htmlFor="gender" className={labelClass}>
-                                {t("fields.gender.label")} <RequiredMark />
+                                {t("fields.gender.label")}
                             </label>
                             <CustomSelect
                                 id="gender"
@@ -316,7 +314,7 @@ export default function PredictIndividualTab({ tabSwitcher }: PredictIndividualT
                         {/* Age */}
                         <div>
                             <label htmlFor="age" className={labelClass}>
-                                {t("fields.age.label")} <RequiredMark />
+                                {t("fields.age.label")}
                             </label>
                             <div className="relative">
                                 <input
@@ -351,7 +349,7 @@ export default function PredictIndividualTab({ tabSwitcher }: PredictIndividualT
                         {/* Resting BP */}
                         <div>
                             <label htmlFor="resting-bp" className={labelClass}>
-                                {t("fields.restingBp.label")} <RequiredMark />
+                                {t("fields.restingBp.label")}
                             </label>
                             <div className="relative">
                                 <input
@@ -372,7 +370,7 @@ export default function PredictIndividualTab({ tabSwitcher }: PredictIndividualT
                         {/* Cholesterol */}
                         <div>
                             <label htmlFor="cholesterol" className={labelClass}>
-                                {t("fields.cholesterol.label")} <RequiredMark />
+                                {t("fields.cholesterol.label")}
                             </label>
                             <div className="relative">
                                 <input
@@ -393,7 +391,7 @@ export default function PredictIndividualTab({ tabSwitcher }: PredictIndividualT
                         {/* Max HR */}
                         <div>
                             <label htmlFor="max-hr" className={labelClass}>
-                                {t("fields.maxHr.label")} <RequiredMark />
+                                {t("fields.maxHr.label")}
                             </label>
                             <div className="relative">
                                 <input
@@ -428,7 +426,7 @@ export default function PredictIndividualTab({ tabSwitcher }: PredictIndividualT
                         {/* Chest Pain Type */}
                         <div>
                             <label htmlFor="chest-pain-type" className={labelClass}>
-                                {t("fields.chestPainType.label")} <RequiredMark />
+                                {t("fields.chestPainType.label")}
                             </label>
                             <CustomSelect
                                 id="chest-pain-type"
@@ -450,7 +448,7 @@ export default function PredictIndividualTab({ tabSwitcher }: PredictIndividualT
                         {/* Fasting BS */}
                         <div>
                             <label htmlFor="fasting-bs" className={labelClass}>
-                                {t("fields.fastingBs.label")} <RequiredMark />
+                                {t("fields.fastingBs.label")}
                             </label>
                             <CustomSelect
                                 id="fasting-bs"
@@ -470,7 +468,7 @@ export default function PredictIndividualTab({ tabSwitcher }: PredictIndividualT
                         {/* Exercise Angina (Segmented Toggle) */}
                         <div>
                             <label className={labelClass}>
-                                {t("fields.exerciseAngina.label")} <RequiredMark />
+                                {t("fields.exerciseAngina.label")}
                             </label>
                             <input type="hidden" name="exercise-angina" value={exerciseAngina} />
                             <div
@@ -518,7 +516,7 @@ export default function PredictIndividualTab({ tabSwitcher }: PredictIndividualT
                         {/* Resting ECG */}
                         <div>
                             <label htmlFor="resting-ecg" className={labelClass}>
-                                {t("fields.restingEcg.label")} <RequiredMark />
+                                {t("fields.restingEcg.label")}
                             </label>
                             <CustomSelect
                                 id="resting-ecg"
@@ -539,7 +537,7 @@ export default function PredictIndividualTab({ tabSwitcher }: PredictIndividualT
                         {/* Oldpeak */}
                         <div>
                             <label htmlFor="oldpeak" className={labelClass}>
-                                {t("fields.oldpeak.label")} <RequiredMark />
+                                {t("fields.oldpeak.label")}
                             </label>
                             <input
                                 id="oldpeak"
@@ -558,7 +556,7 @@ export default function PredictIndividualTab({ tabSwitcher }: PredictIndividualT
                         {/* ST Slope */}
                         <div>
                             <label htmlFor="st-slope" className={labelClass}>
-                                {t("fields.stSlope.label")} <RequiredMark />
+                                {t("fields.stSlope.label")}
                             </label>
                             <CustomSelect
                                 id="st-slope"
@@ -579,36 +577,22 @@ export default function PredictIndividualTab({ tabSwitcher }: PredictIndividualT
                 </section>
 
                 {/* Bottom Action Bar */}
-                <div className="pt-2 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                        {t("requiredNote")
-                            .split("*")
-                            .map((part, idx, arr) => (
-                                <span key={idx}>
-                                    {part}
-                                    {idx < arr.length - 1 && (
-                                        <span className="text-rose-500 font-bold">*</span>
-                                    )}
-                                </span>
-                            ))}
-                    </p>
-                    <div className="flex items-center justify-end gap-3">
-                        <button
-                            type="button"
-                            onClick={handleReset}
-                            disabled={submitting}
-                            className="rounded-xl px-6 py-2.5 text-sm font-semibold text-slate-700 bg-white border border-slate-200 cursor-pointer hover:bg-slate-50 hover:text-slate-900 transition-colors shadow-xs dark:bg-[#1C1D22] dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                            {t("buttons.resetForm")}
-                        </button>
-                        <button
-                            type="submit"
-                            disabled={submitting}
-                            className="rounded-xl bg-[#4361EE] px-7 py-2.5 text-sm font-semibold text-white shadow-sm shadow-[#4361EE]/25 cursor-pointer hover:bg-[#3651D4] focus:ring-4 focus:ring-[#4361EE]/30 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
-                        >
-                            {submitting ? t("buttons.analyzing") : t("buttons.predict")}
-                        </button>
-                    </div>
+                <div className="pt-2 pb-4 flex items-center justify-end gap-3">
+                    <button
+                        type="button"
+                        onClick={handleReset}
+                        disabled={submitting}
+                        className="rounded-xl px-6 py-2.5 text-sm font-semibold text-slate-700 bg-white border border-slate-200 cursor-pointer hover:bg-slate-50 hover:text-slate-900 transition-colors shadow-xs dark:bg-[#1C1D22] dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        {t("buttons.resetForm")}
+                    </button>
+                    <button
+                        type="submit"
+                        disabled={submitting}
+                        className="rounded-xl bg-[#4361EE] px-7 py-2.5 text-sm font-semibold text-white shadow-sm shadow-[#4361EE]/25 cursor-pointer hover:bg-[#3651D4] focus:ring-4 focus:ring-[#4361EE]/30 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+                    >
+                        {submitting ? t("buttons.analyzing") : t("buttons.predict")}
+                    </button>
                 </div>
             </form>
         </div>
